@@ -17,6 +17,16 @@ namespace kotoba::hansoku::dsp
 /** Fixed latency (samples): lets the 4-point Hermite read see "future" samples at the start of a cycle. */
 inline constexpr int kLatency = 2;
 
+/** How the old and the new read head are blended when a loop cycle restarts.
+    The Smooth knob sets the base fade length; each mode derives its own length and shape from it. */
+enum class Smooth
+{
+    Percussive, ///< very short linear fade: attacks at the start of the loop stay sharp
+    Sustain,    ///< linear fade of the full length: sustained notes do not dip at the join
+    FX,         ///< long equal-power fade while the old head plays backwards (reverse swish)
+    Swell       ///< the new loop eases in slowly (squared ramp) while the old one fades out
+};
+
 class Channel
 {
 public:
@@ -45,13 +55,14 @@ public:
     }
 
     /** cyclePos: samples since the loop cycle started. ratio: playback speed (0.5 = half speed). */
-    Out process(float in, double cyclePos, double ratio, int xfadeSamples)
+    Out process(float in, double cyclePos, double ratio, int xfadeSamples, Smooth smooth = Smooth::Sustain)
     {
         buf[static_cast<size_t>(n & mask)] = in;
 
         if (cyclePos + 0.5 < prevPos && xfadeSamples > 0) // cycle restarted (or transport jumped)
         {
-            fadeTotal = fadeLeft = xfadeSamples;
+            fadeTotal = fadeLeft = fadeLength(xfadeSamples, smooth);
+            fadeMode = smooth;
             oldPos = prevPos + 1.0;
         }
 
@@ -60,8 +71,11 @@ public:
         {
             const float g = static_cast<float>(fadeTotal - fadeLeft) / static_cast<float>(fadeTotal);
             const float old = read(oldPos * (1.0 - ratio));
-            wet = old * std::cos(g * 1.5707963f) + wet * std::sin(g * 1.5707963f);
-            oldPos += 1.0;
+            float gainOld, gainNew;
+            fadeGains(fadeMode, g, gainOld, gainNew);
+            wet = old * gainOld + wet * gainNew;
+            oldPos += fadeMode == Smooth::FX ? 3.0 : 1.0; // 3: the old head runs backwards at half speed
+
             --fadeLeft;
         }
 
@@ -72,6 +86,43 @@ public:
     }
 
 private:
+    static int fadeLength(int base, Smooth s)
+    {
+        switch (s)
+        {
+        case Smooth::Percussive:
+            return std::max(8, base / 8);
+        case Smooth::FX:
+            return base * 4;
+        case Smooth::Swell:
+            return base * 8;
+        case Smooth::Sustain:
+            break;
+        }
+        return base;
+    }
+
+    /** g runs 0 -> 1 over the fade. */
+    static void fadeGains(Smooth s, float g, float& gainOld, float& gainNew)
+    {
+        switch (s)
+        {
+        case Smooth::FX:
+            gainOld = std::cos(g * 1.5707963f);
+            gainNew = std::sin(g * 1.5707963f);
+            return;
+        case Smooth::Swell:
+            gainOld = 1.0f - g;
+            gainNew = g * g;
+            return;
+        case Smooth::Percussive:
+        case Smooth::Sustain:
+            break;
+        }
+        gainOld = 1.0f - g;
+        gainNew = g;
+    }
+
     float at(int64_t i) const { return buf[static_cast<size_t>(i & mask)]; }
 
     float read(double delay) const
@@ -91,6 +142,7 @@ private:
     int64_t mask = 15, n = 0;
     double prevPos = 0.0, oldPos = 0.0;
     int fadeLeft = 0, fadeTotal = 0;
+    Smooth fadeMode = Smooth::Sustain;
 };
 
 /** Delays a signal by exactly kLatency samples (keeps the unprocessed band aligned with the ring buffer). */

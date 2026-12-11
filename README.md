@@ -29,7 +29,7 @@
 | 🔁 **Boucle** | De 1/16 à 8 mesures, calée sur le tempo et la position de l'hôte. |
 | 🎚 **Bandes** | Ralentis tout le signal, ou seulement les graves, les médiums ou les aigus. Deux fréquences de coupure réglables et un **Solo** pour n'entendre que la bande ralentie. |
 | 🌗 **Mix** | Dosage entre le son d'origine et le son ralenti. |
-| 〰 **Smooth** | Fondu à chaque redémarrage de boucle (1 à 50 ms) : court pour garder les attaques, long pour éviter les clics. |
+| 〰 **Smooth** | Longueur du fondu à chaque redémarrage de boucle (1 à 50 ms), avec 4 modes : **Percussive** (attaques nettes), **Sustain** (notes tenues sans creux), **FX** (l'ancienne boucle repart à l'envers) et **Swell** (la nouvelle boucle monte progressivement). |
 | 🪟 **Interface** | Style du site Kotoba Audio : noir, verre dépoli, Outfit. Redimensionnable de 75 à 200 %. |
 
 ## Comment ça marche

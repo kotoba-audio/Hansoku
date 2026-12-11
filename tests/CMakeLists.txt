@@ -8,3 +8,8 @@ add_test(NAME dsp COMMAND HansokuDspTest)
 juce_add_console_app(HansokuSnapshot PRODUCT_NAME "HansokuSnapshot")
 target_sources(HansokuSnapshot PRIVATE snapshot.cpp)
 target_link_libraries(HansokuSnapshot PRIVATE HansokuCore juce::juce_recommended_warning_flags)
+
+# Offline render: HansokuRender in.wav out.wav [mode] [loop] [band] [fade]
+juce_add_console_app(HansokuRender PRODUCT_NAME "HansokuRender")
+target_sources(HansokuRender PRIVATE render.cpp)
+target_link_libraries(HansokuRender PRIVATE HansokuCore juce::juce_recommended_warning_flags)

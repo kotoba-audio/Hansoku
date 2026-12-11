@@ -43,12 +43,27 @@ int main()
         for (int n = 0; n < 3000; ++n)
         {
             const double pos = n % 1000;
-            const auto o = c.process(static_cast<float>(n), pos, ratio, 50);
+            const auto o = c.process(static_cast<float>(n), pos, ratio, 50, Smooth::Sustain);
             if (n == 2000) // pos = 0 right after a restart: still the old head, which continues at pos 1000
                 check(std::abs(o.wet - (n - kLatency - 1000 * 0.5)) < 1e-2, "old head continues at restart", o.wet);
             if (n == 2100) // fade is over
                 check(std::abs(o.wet - (n - kLatency - 100 * 0.5)) < 1e-2, "new head after crossfade", o.wet);
             check(std::isfinite(o.wet), "wet is finite");
+        }
+    }
+
+    // 4. Every Smooth mode: output stays finite and lands on the new head once its fade is over.
+    for (auto mode : {Smooth::Percussive, Smooth::Sustain, Smooth::FX, Smooth::Swell})
+    {
+        Channel c;
+        c.prepare(8000);
+        for (int n = 0; n < 3000; ++n)
+        {
+            const double pos = n % 1000;
+            const auto o = c.process(static_cast<float>(n), pos, 0.5, 50, mode);
+            check(std::isfinite(o.wet), "wet is finite in every Smooth mode", static_cast<double>(mode));
+            if (n == 2500) // longest fade is 8 x 50 = 400 samples
+                check(std::abs(o.wet - (n - kLatency - 500 * 0.5)) < 1e-2, "new head after the fade", static_cast<double>(mode), o.wet);
         }
     }
 

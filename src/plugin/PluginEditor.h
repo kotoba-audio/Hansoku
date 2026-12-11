@@ -37,7 +37,7 @@ private:
     Canvas canvas;
     juce::TextButton power{"Power"}, solo{"Solo"};
     juce::AudioProcessorValueTreeState::ButtonAttachment powerAttachment, soloAttachment;
-    ui::Segmented mode, loop, fade, band;
+    ui::Segmented mode, loop, fade, band, smoothMode;
     ui::Knob lowKnob{"Low"}, highKnob{"High"}, mixKnob{"Mix"}, smoothKnob{"Smooth"};
     juce::AudioProcessorValueTreeState::SliderAttachment lowAttachment, highAttachment, mixAttachment,
         smoothAttachment;

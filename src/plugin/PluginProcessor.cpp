@@ -66,6 +66,7 @@ void HansokuProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::Midi
     const double loopBeats = kLoopBeats[loopIdx];
     const double loopSamples = loopBeats * spb;
     const float mix = param(id::mix);
+    const auto smoothMode = static_cast<dsp::Smooth>(juce::jlimit(0, 3, juce::roundToInt(param(id::smoothMode))));
     const bool solo = param(id::solo) >= 0.5f && band != bandFull;
     const int xfade = juce::roundToInt(param(id::smooth) * 0.001 * sampleRate);
 
@@ -106,7 +107,7 @@ void HansokuProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::Midi
                 slowIn = band == bandLow ? lo : band == bandMid ? mi : hi;
                 rest = lo + mi + hi - slowIn;
             }
-            const auto o = channels[c].process(slowIn, cyclePos, ratio, xfade);
+            const auto o = channels[c].process(slowIn, cyclePos, ratio, xfade, smoothMode);
             const float slowed = o.dry + (o.wet - o.dry) * m;
             // `rest` is not delayed by the ring buffer: compensate its kLatency samples.
             data[c][i] = solo ? slowed : restDelay[c].push(rest) + slowed;

@@ -74,10 +74,11 @@ void HansokuEditor::Canvas::paint(juce::Graphics& g)
     g.setColour(colour::glassSheen);
     g.drawLine(kCard.getX() + kCardRadius, kCard.getY() + 1.5f, kCard.getRight() - kCardRadius, kCard.getY() + 1.5f, 1.0f);
 
-    drawCaption(g, "Mode", {40.0f, 112.0f, 200.0f, 14.0f}, juce::Justification::centredLeft);
-    drawCaption(g, "Band", {264.0f, 112.0f, 100.0f, 14.0f}, juce::Justification::centredLeft);
-    drawCaption(g, "Loop length", {40.0f, 198.0f, 200.0f, 14.0f}, juce::Justification::centredLeft);
-    drawCaption(g, "Fade in / out (bars)", {40.0f, 284.0f, 300.0f, 14.0f}, juce::Justification::centredLeft);
+    drawCaption(g, "Mode", {40.0f, 108.0f, 200.0f, 14.0f}, juce::Justification::centredLeft);
+    drawCaption(g, "Band", {264.0f, 108.0f, 100.0f, 14.0f}, juce::Justification::centredLeft);
+    drawCaption(g, "Loop length", {40.0f, 178.0f, 200.0f, 14.0f}, juce::Justification::centredLeft);
+    drawCaption(g, "Fade in / out (bars)", {40.0f, 248.0f, 300.0f, 14.0f}, juce::Justification::centredLeft);
+    drawCaption(g, "Smooth mode", {40.0f, 318.0f, 300.0f, 14.0f}, juce::Justification::centredLeft);
 }
 
 HansokuEditor::HansokuEditor(HansokuProcessor& p)
@@ -88,6 +89,7 @@ HansokuEditor::HansokuEditor(HansokuProcessor& p)
       loop(choice(p, id::loop), "Loop length"),
       fade(choice(p, id::fade), "Fade"),
       band(choice(p, id::band), "Band"),
+      smoothMode(choice(p, id::smoothMode), "Smooth mode"),
       lowAttachment(p.getState(), id::lowFreq, lowKnob),
       highAttachment(p.getState(), id::highFreq, highKnob),
       mixAttachment(p.getState(), id::mix, mixKnob),
@@ -114,17 +116,19 @@ HansokuEditor::HansokuEditor(HansokuProcessor& p)
     lowKnob.setTooltip("Crossover between low and mid");
     highKnob.setTooltip("Crossover between mid and high");
     mixKnob.setTooltip("Blend between the original and the slowed audio");
-    smoothKnob.setTooltip("Crossfade at each loop restart: short avoids smearing, long avoids clicks");
-    for (auto* c : std::initializer_list<juce::Component*>{&mode, &loop, &fade, &band, &lowKnob, &highKnob, &mixKnob, &smoothKnob})
+    smoothKnob.setTooltip("Base length of the crossfade at each loop restart (each Smooth mode scales it)");
+    smoothMode.setTooltip("Percussive: sharp attacks. Sustain: smooth notes. FX: reverse swish. Swell: slow fade-in");
+    for (auto* c : std::initializer_list<juce::Component*>{&mode, &loop, &fade, &band, &smoothMode, &lowKnob, &highKnob, &mixKnob, &smoothKnob})
         canvas.addAndMakeVisible(*c);
 
     // Layout, in design canvas coordinates.
     power.setBounds(kW - 16 - 140, 22, 140, 44);
-    mode.setBounds(40, 132, 204, 42);
-    band.setBounds(264, 132, 206, 42);
-    solo.setBounds(420, 108, 50, 22);
-    loop.setBounds(40, 218, 430, 42);
-    fade.setBounds(40, 304, 430, 42);
+    mode.setBounds(40, 128, 204, 38);
+    band.setBounds(264, 128, 206, 38);
+    solo.setBounds(420, 104, 50, 22);
+    loop.setBounds(40, 198, 430, 38);
+    fade.setBounds(40, 268, 430, 38);
+    smoothMode.setBounds(40, 338, 430, 38);
     const int kx = 508, kw = 108, kh = 128;
     lowKnob.setBounds(kx, 108, kw, kh);
     highKnob.setBounds(kx + kw, 108, kw, kh);

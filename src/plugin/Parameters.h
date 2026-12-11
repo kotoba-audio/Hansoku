@@ -8,7 +8,7 @@ namespace id
 {
 inline constexpr auto power = "power", mode = "mode", loop = "loop", fade = "fade", mix = "mix",
                       band = "band", lowFreq = "lowfreq", highFreq = "highfreq", solo = "solo",
-                      smooth = "smooth";
+                      smooth = "smooth", smoothMode = "smoothmode";
 }
 
 /** Playback speed per Mode choice: 2x (half speed), 1.5x, 4x. */
@@ -55,6 +55,8 @@ inline juce::AudioProcessorValueTreeState::ParameterLayout createLayout()
                               8.0f,
                               AudioParameterFloatAttributes().withStringFromValueFunction(
                                   [](float v, int) { return String(v, 1) + " ms"; })));
+    l.add(std::make_unique<C>(ParameterID{id::smoothMode, 1}, "Smooth mode",
+                              StringArray{"Percussive", "Sustain", "FX", "Swell"}, 0));
     return l;
 }
 } // namespace kotoba::hansoku
