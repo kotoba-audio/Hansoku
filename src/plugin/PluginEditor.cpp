@@ -36,11 +36,14 @@ void HansokuEditor::Canvas::paint(juce::Graphics& g)
     if (sharp.isNull())
     {
         sharp = juce::Image(juce::Image::ARGB, kW * 2, kH * 2, true);
-        juce::Graphics bg(sharp);
-        bg.addTransform(juce::AffineTransform::scale(2.0f));
-        bg.fillAll(colour::black);
-        bg.setColour(colour::ghost);
-        bg.strokePath(ghost, juce::PathStrokeType(2.0f));
+        {
+            // Closed before the copy: Direct2D images are only complete once their context is gone.
+            juce::Graphics bg(sharp);
+            bg.addTransform(juce::AffineTransform::scale(2.0f));
+            bg.fillAll(colour::black);
+            bg.setColour(colour::ghost);
+            bg.strokePath(ghost, juce::PathStrokeType(2.0f));
+        }
         soft = sharp.createCopy();
         soft.getPixelData()->applyGaussianBlurEffect(24.0f);
     }
@@ -169,6 +172,9 @@ void HansokuEditor::paint(juce::Graphics& g)
 
 void HansokuEditor::resized()
 {
-    canvas.setTransform(juce::AffineTransform::scale(static_cast<float>(getWidth()) / static_cast<float>(kW)));
+    // Some hosts ignore the fixed aspect ratio: fit both dimensions and centre.
+    const float w = static_cast<float>(getWidth()), h = static_cast<float>(getHeight());
+    const float scale = juce::jmin(w / kW, h / kH);
+    canvas.setTransform(juce::AffineTransform::scale(scale).translated((w - kW * scale) * 0.5f, (h - kH * scale) * 0.5f));
 }
 } // namespace kotoba::hansoku
